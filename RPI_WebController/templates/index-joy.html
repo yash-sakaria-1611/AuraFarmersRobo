@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>RPI Bot Controller</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg, #23236e 0%, #3a3a7c 100%);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: stretch;
+            height: 100vh;
+            width: 100vw;
+            padding: 0;
+            overflow: hidden;
+        }
+        .panel {
+            background: rgba(30,30,60,0.95);
+            border-radius: 0;
+            box-shadow: 0 4px 24px #0006;
+            padding: 8px 4px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            height: 100vh;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .panel h2 {
+            margin-bottom: 8px;
+            font-size: 1em;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .movement-slider-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 12px;
+        }
+        .joystick-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        .joystick-knob {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #4b4b9b;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .joystick-knob:active {
+            background: #6b6bff;
+        }
+        .strafe-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .strafe-btn {
+            background: #4b4b9b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 500;
+            padding: 8px 12px;
+            min-width: 50px;
+            height: 40px;
+        }
+        .servo-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .camera-joystick {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        .camera-knob {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #4b4b9b;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .camera-knob:active {
+            background: #6b6bff;
+        }
+        .servo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 4px;
+            width: 35vw;
+            max-width: 140px;
+            height: 25vh;
+            max-height: 120px;
+        }
+        .vertical-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 25vh;
+            max-height: 120px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            outline: none;
+            writing-mode: bt-lr; /* IE */
+            -webkit-writing-mode: vertical-lr; /* Safari */
+            writing-mode: vertical-lr; /* Standard */
+            transform: rotate(180deg);
+        }
+        .vertical-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #4b4b9b;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .vertical-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #4b4b9b;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .slider-label {
+            font-size: 0.8em;
+            color: #fff;
+            margin: 4px 0;
+            text-align: center;
+            writing-mode: horizontal-tb;
+        }
+        button {
+            background: #4b4b9b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 500;
+            box-shadow: 0 2px 8px #0004;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+            word-break: break-word;
+            overflow: hidden;
+            padding: 2px;
+            min-height: 40px;
+        }
+        button:active {
+            background: #6b6bff;
+            transform: scale(0.95);
+        }
+        .stop-btn {
+            background: #d32f2f;
+            color: #fff;
+            font-weight: bold;
+        }
+        .emergency-btn {
+            background: #ff4757;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 0.9em;
+        }
+        .slider {
+            width: 90%;
+            margin: 18px 0 0 0;
+        }
+        .label {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 900px), (max-height: 600px) {
+            .panel {
+                padding: 4px 2px;
+            }
+            .joystick-container {
+                width: 100px;
+                height: 100px;
+            }
+            .joystick-knob {
+                width: 35px;
+                height: 35px;
+            }
+            .camera-joystick {
+                width: 80px;
+                height: 80px;
+            }
+            .camera-knob {
+                width: 25px;
+                height: 25px;
+            }
+            .servo-grid {
+                width: 32vw;
+                max-width: 120px;
+                height: 22vh;
+                max-height: 100px;
+                gap: 3px;
+            }
+            .vertical-slider {
+                width: 20px;
+                height: 20vh;
+                max-height: 100px;
+            }
+            button {
+                font-size: 0.7em;
+                min-height: 35px;
+            }
+            .emergency-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 0.8em;
+            }
+        }
+        @media (orientation: portrait) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            .panel {
+                height: auto;
+                min-height: 50vh;
+                padding: 12px 8px;
+            }
+            .joystick-container {
+                width: 140px;
+                height: 140px;
+            }
+            .joystick-knob {
+                width: 45px;
+                height: 45px;
+            }
+            .camera-joystick {
+                width: 120px;
+                height: 120px;
+            }
+            .camera-knob {
+                width: 35px;
+                height: 35px;
+            }
+            .servo-grid {
+                width: 60vw;
+                max-width: 180px;
+                height: 30vh;
+                max-height: 150px;
+                gap: 6px;
+            }
+            .vertical-slider {
+                height: 30vh;
+                max-height: 150px;
+            }
+            button {
+                font-size: 0.9em;
+            }
+            .emergency-btn {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Panel: Arm/Camera/Gripper Controls -->
+        <div class="panel" id="left-panel">
+            <h2>🦾 Arm Controls</h2>
+            <div class="servo-controls">
+                <div class="servo-grid">
+                    <button id="arm-up-btn">Arm Up</button>
+                    <button id="arm-down-btn">Arm Down</button>
+                    <button id="gripper-open-btn">Open</button>
+                    <button id="gripper-close-btn">Close</button>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                    <div class="slider-label">Arm</div>
+                    <input type="range" min="0" max="180" value="90" id="arm-slider" class="vertical-slider">
+                    <span id="arm-value" class="slider-label">90°</span>
+                </div>
+            </div>
+            
+            <h2>📹 Camera</h2>
+            <div class="servo-controls">
+                <div class="camera-joystick" id="camera-joystick">
+                    <div class="camera-knob" id="camera-knob"></div>
+                </div>
+                <div style="text-align:center;margin-top:8px;">
+                    <div class="slider-label">Pan: <span id="pan-value">90°</span></div>
+                    <div class="slider-label">Tilt: <span id="tilt-value">90°</span></div>
+                </div>
+            </div>
+            
+            <button class="emergency-btn" onclick="emergencyStop()">🚨<br>STOP</button>
+        </div>
+        <!-- Right Panel: Movement Controls -->
+        <div class="panel" id="right-panel">
+            <h2>🚗 Movement</h2>
+            <div class="movement-slider-wrap">
+                <div class="joystick-container" id="movement-joystick">
+                    <div class="joystick-knob" id="movement-knob"></div>
+                </div>
+                <div class="strafe-controls">
+                    <button class="strafe-btn" id="strafe-left-btn">← Strafe</button>
+                    <button class="strafe-btn" id="strafe-right-btn">Strafe →</button>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px;">
+                    <div class="slider-label">Speed</div>
+                    <input type="range" min="10" max="100" value="50" id="speed-slider" class="vertical-slider">
+                    <span id="speed-value" class="slider-label">50%</span>
+                </div>
+            </div>
+            <div style="margin-top:12px;font-size:0.8em;">
+                <span id="statusText">Connected</span>
+                <span style="float:right;">Speed: <span id="currentSpeed">50</span>%</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let speed = 50;
+    let cameraPan = 90;
+    let cameraTilt = 90;
+    let isMoving = false;
+    let isCameraMoving = false;
+    
+    // Speed control
+    document.getElementById('speed-slider').addEventListener('input', function() {
+        speed = parseInt(this.value);
+        document.getElementById('speed-value').textContent = speed + '%';
+        document.getElementById('currentSpeed').textContent = speed + '%';
+    });
+    
+    // Arm slider control
+    document.getElementById('arm-slider').addEventListener('input', function() {
+        const angle = parseInt(this.value);
+        document.getElementById('arm-value').textContent = angle + '°';
+        fetch('/api/arm/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ angle: angle })
+        });
+    });
+    
+    // Movement Joystick
+    const movementJoystick = document.getElementById('movement-joystick');
+    const movementKnob = document.getElementById('movement-knob');
+    let movementActive = false;
+    
+    function initMovementJoystick() {
+        const rect = movementJoystick.getBoundingClientRect();
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const maxDistance = rect.width / 2 - 20;
+        
+        function handleMovementStart(e) {
+            movementActive = true;
+            e.preventDefault();
+        }
+        
+        function handleMovementMove(e) {
+            if (!movementActive) return;
+            
+            const rect = movementJoystick.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            const x = touch.clientX - rect.left - centerX;
+            const y = touch.clientY - rect.top - centerY;
+            
+            const distance = Math.sqrt(x * x + y * y);
+            const angle = Math.atan2(y, x);
+            
+            const limitedDistance = Math.min(distance, maxDistance);
+            const knobX = Math.cos(angle) * limitedDistance;
+            const knobY = Math.sin(angle) * limitedDistance;
+            
+            movementKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
+            
+            // Convert to movement commands
+            const normalizedX = knobX / maxDistance;
+            const normalizedY = knobY / maxDistance;
+            
+            if (Math.abs(normalizedY) > 0.2 || Math.abs(normalizedX) > 0.2) {
+                let direction = '';
+                if (normalizedY < -0.2) {
+                    direction = 'forward';
+                } else if (normalizedY > 0.2) {
+                    direction = 'backward';
+                }
+                
+                // Add turning
+                if (Math.abs(normalizedX) > 0.2) {
+                    if (normalizedX > 0) {
+                        direction += '_right';
+                    } else {
+                        direction += '_left';
+                    }
+                }
+                
+                if (!isMoving) {
+                    moveBot(direction);
+                    isMoving = true;
+                }
+            } else {
+                if (isMoving) {
+                    stopBot();
+                    isMoving = false;
+                }
+            }
+        }
+        
+        function handleMovementEnd() {
+            movementActive = false;
+            movementKnob.style.transform = 'translate(0px, 0px)';
+            if (isMoving) {
+                stopBot();
+                isMoving = false;
+            }
+        }
+        
+        movementJoystick.addEventListener('mousedown', handleMovementStart);
+        movementJoystick.addEventListener('touchstart', handleMovementStart);
+        document.addEventListener('mousemove', handleMovementMove);
+        document.addEventListener('touchmove', handleMovementMove);
+        document.addEventListener('mouseup', handleMovementEnd);
+        document.addEventListener('touchend', handleMovementEnd);
+    }
+    
+    // Camera Joystick
+    const cameraJoystick = document.getElementById('camera-joystick');
+    const cameraKnob = document.getElementById('camera-knob');
+    let cameraActive = false;
+    
+    function initCameraJoystick() {
+        const rect = cameraJoystick.getBoundingClientRect();
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const maxDistance = rect.width / 2 - 15;
+        
+        function handleCameraStart(e) {
+            cameraActive = true;
+            e.preventDefault();
+        }
+        
+        function handleCameraMove(e) {
+            if (!cameraActive) return;
+            
+            const rect = cameraJoystick.getBoundingClientRect();
+            const touch = e.touches ? e.touches[0] : e;
+            const x = touch.clientX - rect.left - centerX;
+            const y = touch.clientY - rect.top - centerY;
+            
+            const distance = Math.sqrt(x * x + y * y);
+            const angle = Math.atan2(y, x);
+            
+            const limitedDistance = Math.min(distance, maxDistance);
+            const knobX = Math.cos(angle) * limitedDistance;
+            const knobY = Math.sin(angle) * limitedDistance;
+            
+            cameraKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
+            
+            // Convert to camera angles (slow movements)
+            const normalizedX = knobX / maxDistance;
+            const normalizedY = knobY / maxDistance;
+            
+            // Pan: -1 to 1 maps to 0° to 180°
+            const newPan = Math.max(0, Math.min(180, 90 + (normalizedX * 45)));
+            // Tilt: -1 to 1 maps to 0° to 180° (inverted)
+            const newTilt = Math.max(0, Math.min(180, 90 - (normalizedY * 45)));
+            
+            if (Math.abs(newPan - cameraPan) > 2 || Math.abs(newTilt - cameraTilt) > 2) {
+                cameraPan = newPan;
+                cameraTilt = newTilt;
+                
+                document.getElementById('pan-value').textContent = Math.round(cameraPan) + '°';
+                document.getElementById('tilt-value').textContent = Math.round(cameraTilt) + '°';
+                
+                fetch('/api/camera/pan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ angle: Math.round(cameraPan) })
+                });
+                
+                fetch('/api/camera/tilt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ angle: Math.round(cameraTilt) })
+                });
+            }
+        }
+        
+        function handleCameraEnd() {
+            cameraActive = false;
+            cameraKnob.style.transform = 'translate(0px, 0px)';
+        }
+        
+        cameraJoystick.addEventListener('mousedown', handleCameraStart);
+        cameraJoystick.addEventListener('touchstart', handleCameraStart);
+        document.addEventListener('mousemove', handleCameraMove);
+        document.addEventListener('touchmove', handleCameraMove);
+        document.addEventListener('mouseup', handleCameraEnd);
+        document.addEventListener('touchend', handleCameraEnd);
+    }
+    
+    // Initialize joysticks
+    initMovementJoystick();
+    initCameraJoystick();
+    // Movement functions
+    async function moveBot(direction) {
+        try {
+            const response = await fetch('/api/wheels/move', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    direction: direction,
+                    speed: speed
+                }),
+            });
+            const result = await response.json();
+            console.log('Movement result:', result);
+        } catch (error) {
+            console.error('Error moving bot:', error);
+        }
+    }
+
+    async function stopBot() {
+        try {
+            const response = await fetch('/api/wheels/stop', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const result = await response.json();
+            console.log('Stop result:', result);
+        } catch (error) {
+            console.error('Error stopping bot:', error);
+        }
+    }
+
+    // Strafe controls
+    document.getElementById('strafe-left-btn').addEventListener('mousedown', function() { moveBot('strafe_left'); });
+    document.getElementById('strafe-left-btn').addEventListener('mouseup', stopBot);
+    document.getElementById('strafe-left-btn').addEventListener('mouseleave', stopBot);
+    document.getElementById('strafe-left-btn').addEventListener('touchstart', function(e) { e.preventDefault(); moveBot('strafe_left'); });
+    document.getElementById('strafe-left-btn').addEventListener('touchend', function(e) { e.preventDefault(); stopBot(); });
+    
+    document.getElementById('strafe-right-btn').addEventListener('mousedown', function() { moveBot('strafe_right'); });
+    document.getElementById('strafe-right-btn').addEventListener('mouseup', stopBot);
+    document.getElementById('strafe-right-btn').addEventListener('mouseleave', stopBot);
+    document.getElementById('strafe-right-btn').addEventListener('touchstart', function(e) { e.preventDefault(); moveBot('strafe_right'); });
+    document.getElementById('strafe-right-btn').addEventListener('touchend', function(e) { e.preventDefault(); stopBot(); });
+
+    // Arm controls
+    document.getElementById('arm-up-btn').addEventListener('click', function() {
+        fetch('/api/arm/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ angle: 180 })
+        });
+    });
+    document.getElementById('arm-down-btn').addEventListener('click', function() {
+        fetch('/api/arm/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ angle: 0 })
+        });
+    });
+    
+    // Gripper controls
+    document.getElementById('gripper-open-btn').addEventListener('click', function() {
+        fetch('/api/gripper/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ angle: 180 })
+        });
+    });
+    document.getElementById('gripper-close-btn').addEventListener('click', function() {
+        fetch('/api/gripper/move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ angle: 0 })
+        });
+    });
+
+        // Camera controls
+        async function updateCameraTilt(angle) {
+            document.getElementById('tiltValue').textContent = angle + '°';
+            try {
+                const response = await fetch('/api/camera/tilt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ angle: parseInt(angle) }),
+                });
+                const result = await response.json();
+                console.log('Camera tilt result:', result);
+            } catch (error) {
+                console.error('Error controlling camera tilt:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        async function updateCameraPan(angle) {
+            document.getElementById('panValue').textContent = angle + '°';
+            try {
+                const response = await fetch('/api/camera/pan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ angle: parseInt(angle) }),
+                });
+                const result = await response.json();
+                console.log('Camera pan result:', result);
+            } catch (error) {
+                console.error('Error controlling camera pan:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        // Arm and gripper controls
+        async function updateArm(angle) {
+            document.getElementById('armValue').textContent = angle + '°';
+            try {
+                const response = await fetch('/api/arm/move', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ angle: parseInt(angle) }),
+                });
+                const result = await response.json();
+                console.log('Arm result:', result);
+            } catch (error) {
+                console.error('Error controlling arm:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        async function updateGripper(angle) {
+            document.getElementById('gripperValue').textContent = angle + '°';
+            try {
+                const response = await fetch('/api/gripper/move', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ angle: parseInt(angle) }),
+                });
+                const result = await response.json();
+                console.log('Gripper result:', result);
+            } catch (error) {
+                console.error('Error controlling gripper:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        // Emergency stop
+        async function emergencyStop() {
+            try {
+                const response = await fetch('/api/emergency_stop', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                const result = await response.json();
+                console.log('Emergency stop result:', result);
+                
+                // Reset all sliders to neutral positions
+                document.getElementById('cameraTilt').value = 90;
+                document.getElementById('cameraPan').value = 90;
+                document.getElementById('armPosition').value = 90;
+                document.getElementById('gripperPosition').value = 90;
+                document.getElementById('tiltValue').textContent = '90°';
+                document.getElementById('panValue').textContent = '90°';
+                document.getElementById('armValue').textContent = '90°';
+                document.getElementById('gripperValue').textContent = '90°';
+                
+            } catch (error) {
+                console.error('Error with emergency stop:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        // Connection status
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            
+            if (connected) {
+                statusElement.className = 'connection-status connected';
+                statusText.textContent = 'Connected';
+            } else {
+                statusElement.className = 'connection-status disconnected';
+                statusText.textContent = 'Disconnected';
+            }
+        }
+
+        // Periodic status check
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                updateConnectionStatus(status.connected);
+            } catch (error) {
+                updateConnectionStatus(false);
+            }
+        }
+
+        // Check status every 5 seconds
+        setInterval(checkStatus, 5000);
+
+        // Keyboard controls
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    moveBot('forward');
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    moveBot('backward');
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    moveBot('strafe_left');
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    moveBot('strafe_right');
+                    break;
+                case ' ':
+                    event.preventDefault();
+                    stopBot();
+                    break;
+                case 'Escape':
+                    emergencyStop();
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', function(event) {
+            switch(event.key) {
+                case 'ArrowUp':
+                case 'ArrowDown':
+                case 'ArrowLeft':
+                case 'ArrowRight':
+                case 'w':
+                case 'W':
+                case 's':
+                case 'S':
+                case 'a':
+                case 'A':
+                case 'd':
+                case 'D':
+                    stopBot();
+                    break;
+            }
+        });
+
+        // Initial status check
+        checkStatus();
+    </script>
+</body>
+</html>

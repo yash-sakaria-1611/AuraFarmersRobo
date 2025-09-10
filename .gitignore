@@ -1,0 +1,410 @@
+# Robo Rumble 2025 - .gitignore
+# ================================
+
+# Python
+# -------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+# --------------------
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+pyvenv.cfg
+
+# PyInstaller
+# -----------
+*.manifest
+*.spec
+
+# Unit test / Coverage reports
+# ----------------------------
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Jupyter Notebook
+# ----------------
+.ipynb_checkpoints
+
+# IPython
+# -------
+profile_default/
+ipython_config.py
+
+# pyenv
+# -----
+.python-version
+
+# pipenv
+# ------
+Pipfile.lock
+
+# poetry
+# ------
+poetry.lock
+
+# Environments
+# ------------
+.env
+.env.local
+.env.*.local
+
+# Spyder project settings
+# -----------------------
+.spyderproject
+.spyproject
+
+# Rope project settings
+# ---------------------
+.ropeproject
+
+# mkdocs documentation
+# --------------------
+/site
+
+# mypy
+# ----
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+# -----------------
+.pyre/
+
+# pytype static type analyzer
+# ---------------------------
+.pytype/
+
+# Cython debug symbols
+# --------------------
+cython_debug/
+
+# AI/ML Models and Data
+# ---------------------
+# Hailo models
+*.hef
+*.har
+*.onnx
+*.pb
+*.tflite
+*.weights
+*.pt
+*.pth
+*.h5
+*.pkl
+*.model
+heloRT-*.whl
+
+# Training data and datasets
+datasets/
+data/
+*.csv
+*.json
+!requirements.txt
+!package.json
+!config.json
+
+# Model outputs
+outputs/
+results/
+checkpoints/
+runs/
+wandb/
+
+# Hardware and System Files
+# -------------------------
+# Raspberry Pi specific
+*.img
+*.zip
+kernel*.img
+bootcode.bin
+start*.elf
+fixup*.dat
+config.txt.bak
+cmdline.txt.bak
+
+# I2C and hardware logs
+i2c_scan.log
+hardware.log
+
+# Camera and media files
+# ----------------------
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.flac
+
+# Keep sample/demo media
+!sample.*
+!demo.*
+!example.*
+!test.*
+
+# Logs and temporary files
+# ------------------------
+logs/
+*.log
+*.log.*
+log_*.txt
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Version-like temporary files (starting with =)
+=*
+
+# Calibration and runtime data files
+*_calibration_*.txt
+rpm_calibration_*.txt
+calibration_data_*.txt
+
+# Hidden temporary files
+.lgd-*
+.*-nfy*
+
+# Data files
+# ----------
+# Sensor data
+sensor_data/
+mpu_data/
+*.dat
+*.bin
+
+# CSV files (except configuration)
+*.csv
+!config.csv
+!settings.csv
+
+# IDE and Editor files
+# --------------------
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# PyCharm
+.idea/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# System files
+# ------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Hardware specific
+# -----------------
+# Arduino
+*.hex
+*.elf
+*.map
+
+# Circuit simulation
+*.asc
+*.raw
+
+# PCB design
+*.brd
+*.sch
+*.pro
+*.kicad_*
+
+# 3D models and STL files
+*.stl
+*.step
+*.stp
+*.iges
+*.igs
+
+# Documentation build
+# -------------------
+docs/_build/
+docs/.doctrees/
+
+# Flask/Web specific
+# ------------------
+instance/
+.webassets-cache
+*.pyc
+
+# Database
+# --------
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+# ------------
+*.bak
+*.backup
+*.old
+*_backup
+*_old
+
+# Configuration overrides
+# -----------------------
+config_local.py
+settings_local.py
+local_config.json
+.env.local
+.env.production.local
+.env.development.local
+
+# Raspberry Pi specific runtime
+# -----------------------------
+# GPIO state files
+gpio_state.json
+pin_config.json
+
+# Camera calibration
+camera_calibration.npz
+calibration_*.json
+
+# Service files (if auto-generated)
+*.service.generated
+
+# Temporary plotting files
+plot_*.png
+graph_*.jpg
+chart_*.svg
+
+# Package managers
+# ----------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Distribution / packaging
+# ------------------------
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Keep important config files
+# ---------------------------
+!setup.sh
+!start.sh
+!requirements.txt
+!README.md
+!*.service
+!config.py
+!activate_venv.sh
+!run_robot.sh

@@ -1,0 +1,6 @@
+flask==2.3.3
+Werkzeug==2.3.7
+opencv-python==4.8.1.78
+numpy>=1.24.2,<1.25.0
+adafruit-blinka
+adafruit-circuitpython-pca9685
